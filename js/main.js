@@ -5,6 +5,9 @@
   /* ───────── i18n (Hungarian is the default text in the HTML) ───────── */
   const EN = {
     nav_about: 'About', nav_dishes: 'Dishes', nav_offer: 'Offer', nav_exp: 'Experience', nav_contact: 'Contact',
+    act_call: 'Call', act_mail: 'Email',
+    rev_label: 'Reviews',
+    rev_title: 'In my guests’ <em>own words.</em>',
     hero_eyebrow: 'Private Chef',
     hero_title: 'Fine dining,<br><em>at your place.</em>',
     hero_lead: 'Restaurant-quality dinner in your own home — in Budapest, Vienna and Bratislava.',
@@ -12,7 +15,17 @@
     cta_request: 'Request a quote', cta_dishes: 'See the dishes',
     about_label: 'The chef',
     about_title: 'One chef, one table, <em>one evening.</em>',
-    about_p1: 'I am a professional private chef with more than 20 years of experience in à la carte and catering. I bring restaurant standards and carefully composed plates to you — into your kitchen, to your table.',
+    about_p1: 'I am a professional chef with more than 20 years in kitchens and hospitality. I spent over a decade in the Netherlands, then worked in high-end à la carte restaurants and hotels in Switzerland, France and Belgium — from creating menus to running the kitchen and plating. That experience is what I bring to you: into your kitchen, to your table.',
+    path_label: 'Career',
+    p1_where: 'Belgium · France', p1_role: 'Head chef · Kitchen manager',
+    p1_desc: 'Menu design, plating and recipes; leading a kitchen team of 6–8; cost and quality control.',
+    p2_where: 'Switzerland · France · Netherlands', p2_role: 'Freelance chef',
+    p2_desc: 'Designing and delivering 3–7 course menus, special diets and allergies, running à la carte service.',
+    p3_where: 'Netherlands', p3_role: 'Sous chef · Section head',
+    p3_desc: 'À la carte service for 40–300 covers a day, menus for events, buffets and banquets, recipe development.',
+    cr1: 'Qualified cook · KISOSZ, 2012', cr2: 'HACCP certified',
+    cr3: 'University degree · cultural anthropology, 2002',
+    cr4: 'English (advanced) · Dutch (intermediate) · French, German (basic)',
     about_p2: 'For me it is about the balance of colour, flavour and texture: every course is a small composition, to be enjoyed slowly, together.',
     st1: 'years of experience', st2: 'course custom menus', st3: 'many guest reviews',
     offer_label: 'Offer',
@@ -52,7 +65,7 @@
   i18nEls.forEach(el => { el.dataset.hu = el.innerHTML; });
   const altEls = [...document.querySelectorAll('[data-alt-en]')];
   altEls.forEach(el => { el.dataset.altHu = el.getAttribute('alt'); });
-  const mail = document.querySelector('.mail');
+  const mails = [...document.querySelectorAll('.mail,[data-mail]')];
   const descMeta = document.querySelector('meta[name="description"]');
   const ogTitle = document.querySelector('meta[property="og:title"]');
 
@@ -63,14 +76,88 @@
     document.title = META[lang].title;
     if (descMeta) descMeta.content = META[lang].desc;
     if (ogTitle) ogTitle.content = META[lang].title;
-    if (mail) mail.href = 'mailto:info@private-chef.hu?subject=' + META[lang].subject;
+    mails.forEach(m => { m.href = 'mailto:info@private-chef.hu?subject=' + META[lang].subject; });
+    updateReviews(lang);
     if (persist) { try { localStorage.setItem('lang', lang); } catch (e) {} }
+  }
+
+  /* ───────── Reviews (data lives in js/reviews.js) ───────── */
+  const COUNTRY_HU = {
+    'Denmark': 'Dánia', 'Switzerland': 'Svájc', 'Australia': 'Ausztrália', 'Romania': 'Románia',
+    'Belgium': 'Belgium', 'The Netherlands': 'Hollandia', 'France': 'Franciaország',
+    'Austria': 'Ausztria', 'Italy': 'Olaszország'
+  };
+  const revTrack = document.getElementById('revTrack');
+  const revAvg = document.getElementById('revAvg');
+  const reviews = (window.REVIEWS || []).slice();
+  for (let i = reviews.length - 1; i > 0; i--) {            // random order on every visit
+    const j = Math.floor(Math.random() * (i + 1));
+    [reviews[i], reviews[j]] = [reviews[j], reviews[i]];
+  }
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  revTrack.innerHTML = reviews.map(r => `
+    <figure class="rev${r.text.length > 260 ? ' long' : ''}">
+      <blockquote lang="${esc(r.lang || 'en')}">${esc(r.text)}</blockquote>
+      <figcaption>
+        <div class="who"><b>${esc(r.name)}</b><span>${r.from ? `<span data-country="${esc(r.from)}">${esc(r.from)}</span> · ` : ''}${esc(r.place)}, ${esc(r.year)}</span></div>
+        <div class="score">
+          <span class="stars" style="--p:${(r.score / 5 * 100).toFixed(1)}%" role="img" aria-label="${r.score.toFixed(2)} / 5"><span>★★★★★</span></span>
+          <span data-score="${r.score}">${r.score.toFixed(2)}</span>
+        </div>
+      </figcaption>
+    </figure>`).join('');
+  const revAverage = reviews.length ? reviews.reduce((s, r) => s + r.score, 0) / reviews.length : 0;
+
+  function updateReviews(lang) {
+    const hu = lang === 'hu';
+    const fmt = n => hu ? n.replace('.', ',') : n;
+    revTrack.querySelectorAll('[data-country]').forEach(el => {
+      el.textContent = hu ? (COUNTRY_HU[el.dataset.country] || el.dataset.country) : el.dataset.country;
+    });
+    revTrack.querySelectorAll('[data-score]').forEach(el => { el.textContent = fmt(Number(el.dataset.score).toFixed(2)); });
+    const avg = fmt(revAverage.toFixed(2)), n = reviews.length;
+    revAvg.innerHTML = n ? (hu
+      ? `<b>${avg}</b> / 5 · a bemutatott ${n} értékelés átlaga`
+      : `<b>${avg}</b> / 5 · average of the ${n} reviews shown`) : '';
+    document.getElementById('revPrev').setAttribute('aria-label', hu ? 'Előző vélemény' : 'Previous review');
+    document.getElementById('revNext').setAttribute('aria-label', hu ? 'Következő vélemény' : 'Next review');
+    revTrack.setAttribute('aria-label', hu ? 'Vendégvélemények' : 'Guest reviews');
+  }
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const revStep = () => {
+    const c = revTrack.querySelector('.rev');
+    return c ? c.getBoundingClientRect().width + parseFloat(getComputedStyle(revTrack).columnGap || 16) : 300;
+  };
+  function revGo(dir) {
+    const max = revTrack.scrollWidth - revTrack.clientWidth;
+    let target = revTrack.scrollLeft + dir * revStep();
+    if (dir > 0 && revTrack.scrollLeft >= max - 4) target = 0;          // wrap around
+    else if (dir < 0 && revTrack.scrollLeft <= 4) target = max;
+    revTrack.scrollTo({ left: target, behavior: reduceMotion ? 'auto' : 'smooth' });
+  }
+  let lastUser = 0, hovering = false, inView = false;
+  const touched = () => { lastUser = Date.now(); };
+  document.getElementById('revPrev').addEventListener('click', () => { touched(); revGo(-1); });
+  document.getElementById('revNext').addEventListener('click', () => { touched(); revGo(1); });
+  ['pointerdown', 'wheel', 'keydown', 'touchstart'].forEach(ev => revTrack.addEventListener(ev, touched, { passive: true }));
+  const revSection = document.getElementById('reviews');
+  revSection.addEventListener('pointerenter', () => { hovering = true; });
+  revSection.addEventListener('pointerleave', () => { hovering = false; });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(es => { inView = es[0].isIntersecting; }, { threshold: 0.25 }).observe(revSection);
+  } else { inView = true; }
+  if (!reduceMotion) {
+    setInterval(() => {                                                  // gentle auto-slide, pauses on interaction
+      if (document.hidden || !inView || hovering || Date.now() - lastUser < 9000) return;
+      revGo(1);
+    }, 5500);
   }
 
   let saved = null;
   try { saved = localStorage.getItem('lang'); } catch (e) {}
   const initial = saved || ((navigator.language || 'hu').toLowerCase().startsWith('hu') ? 'hu' : 'en');
-  if (initial === 'en') setLang('en', false);
+  if (initial === 'en') setLang('en', false); else updateReviews('hu');
 
   document.getElementById('langBtn').addEventListener('click', () => {
     setLang(root.lang === 'hu' ? 'en' : 'hu', true);
