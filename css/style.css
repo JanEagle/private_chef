@@ -82,12 +82,11 @@ html[lang="hu"] .lang [data-l="hu"],html[lang="en"] .lang [data-l="en"]{opacity:
 
 /* ───────── Hero ───────── */
 .hero{position:relative;min-height:100svh;display:flex;align-items:center;padding:8rem var(--pad) 5rem;overflow:hidden;isolation:isolate}
-.hero-art{position:absolute;inset:4.6rem -2% 0 auto;width:min(56%,860px);z-index:-1}
-.hero-art img{width:100%;height:100%;object-fit:cover;object-position:30% 30%;mix-blend-mode:lighten;
-  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 38%),linear-gradient(to top,transparent 0,#000 18%);
-  -webkit-mask-composite:source-in;
-  mask-image:linear-gradient(to right,transparent 0,#000 38%),linear-gradient(to top,transparent 0,#000 18%);
-  mask-composite:intersect}
+/* fork art: sized from the viewport and centred on a fixed point (--cx), so it never drifts to the edge on wide screens */
+.hero{--aw:clamp(520px,60vw,1000px);--cx:68vw}
+.hero-art{position:absolute;bottom:0;left:calc(var(--cx) - var(--aw)*.43);width:var(--aw);aspect-ratio:1088/925;z-index:-1}
+.hero-art img{width:100%;height:100%;
+  -webkit-mask-image:linear-gradient(to top,transparent 0,#000 16%);mask-image:linear-gradient(to top,transparent 0,#000 16%)}
 .hero-copy{max-width:min(46rem,100%)}
 .hero h1{font-size:clamp(3.2rem,8.2vw,8rem);line-height:.92;letter-spacing:-.02em;margin-bottom:2rem;text-shadow:0 2px 40px rgba(12,10,8,.7)}
 .lead{max-width:30rem;margin:0 0 2.6rem;color:var(--muted);font-size:clamp(1.05rem,1rem + .3vw,1.25rem)}
@@ -200,9 +199,9 @@ html[lang="hu"] .lang [data-l="hu"],html[lang="en"] .lang [data-l="en"]{opacity:
 
 /* ───────── Contact ───────── */
 .contact{position:relative;overflow:hidden;isolation:isolate;padding:clamp(6rem,13vw,12rem) 0;background:var(--ink-2)}
-.contact-art{position:absolute;inset:0 -6% 0 auto;width:min(55%,760px);z-index:-1}
-.contact-art img{width:100%;height:100%;object-fit:cover;object-position:60% 30%;mix-blend-mode:lighten;opacity:.85;
-  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 45%);mask-image:linear-gradient(to right,transparent 0,#000 45%)}
+.contact{--aw:clamp(420px,46vw,780px);--cx:76vw}
+.contact-art{position:absolute;bottom:0;left:calc(var(--cx) - var(--aw)*.43);width:var(--aw);aspect-ratio:1088/925;z-index:-1}
+.contact-art img{width:100%;height:100%;opacity:.9}
 .contact h2{font-size:clamp(3rem,8vw,7rem);margin-bottom:1.6rem}
 .contact .intro{margin-bottom:2.6rem}
 .mail{display:inline-block;font-family:var(--serif);font-size:clamp(1.7rem,4.6vw,3.6rem);line-height:1.1;padding-bottom:.3rem;border-bottom:1px solid var(--copper);word-break:break-word;transition:color .3s}
@@ -228,6 +227,7 @@ html[lang="hu"] .lang [data-l="hu"],html[lang="en"] .lang [data-l="en"]{opacity:
 .i-sms{--i:url("../img/icons/message-square-text.svg")}
 .i-mail{--i:url("../img/icons/mail.svg")}
 .i-whatsapp{--i:url("../img/icons/whatsapp.svg")}
+.i-instagram{--i:url("../img/icons/instagram.svg")}
 .i-facebook{--i:url("../img/icons/facebook.svg")}
 .i-linkedin{--i:url("../img/icons/linkedin.svg")}
 .i-chef{--i:url("../img/icons/chef-hat.svg")}
@@ -290,6 +290,10 @@ html[lang="hu"] .lang [data-l="hu"],html[lang="en"] .lang [data-l="en"]{opacity:
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 /* ───────── Responsive ───────── */
+@media (max-width:1000px){
+  .hero{--cx:73vw}
+  .contact{--cx:78vw}
+}
 @media (max-width:900px){
   .about-grid,.exp-grid,.offer-grid,.path-list{grid-template-columns:1fr}
   .reviews-head{align-items:flex-start;flex-direction:column;gap:1.4rem}
@@ -316,12 +320,12 @@ html[lang="hu"] .lang [data-l="hu"],html[lang="en"] .lang [data-l="en"]{opacity:
   .brand{position:relative;z-index:2}
 
   .hero{align-items:flex-end;padding-top:6rem;padding-bottom:4.5rem}
-  .hero-art{width:100%;inset:3.5rem 0 auto 0;height:60%}
-  .hero-art img{object-position:40% 25%;
+  .hero-art{width:100%;left:0;top:3.5rem;bottom:auto;height:60%;aspect-ratio:auto}
+  .hero-art img{object-fit:cover;object-position:40% 25%;
     -webkit-mask-image:linear-gradient(to bottom,#000 30%,transparent 80%);mask-image:linear-gradient(to bottom,#000 30%,transparent 80%);
     -webkit-mask-composite:source-over;mask-composite:add}
-  .contact-art{width:100%;inset:0}
-  .contact-art img{opacity:.35;-webkit-mask-image:none;mask-image:none}
+  .contact-art{width:100%;left:0;top:0;bottom:0;aspect-ratio:auto}
+  .contact-art img{object-fit:cover;object-position:40% 30%;opacity:.35}
   .lb-nav{width:44px;height:44px}
   .lb-prev{left:.5rem}.lb-next{right:.5rem}
 }
